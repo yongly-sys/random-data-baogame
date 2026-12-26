@@ -47,42 +47,49 @@ def generate_random_data(quantity, stk_length_opt, stk_custom_length, bank, name
         else:
             name = f"{random.choice(HO)} {random.choice(DEM)} {random.choice(TEN)}"
         name = name.upper()
-            
+
+        # --- TẠO TÀI KHOẢN ID ---
+        # Lấy chữ cuối của tên (ví dụ: VU TUYET PHONG -> PHONG)
+        # Chuyển thành chữ thường -> phong
+        # Ghép thêm 6 ký tự ngẫu nhiên gồm chữ + số -> phongrc73d2
+        last_name = name.split()[-1].lower()
+        account_id = f"{last_name}{generate_mixed_string(6)}"
+
         if stk_length_opt == "Số Tùy Chọn":
             length = stk_custom_length
         else:
             length = int(stk_length_opt.split()[0])
         stk = "".join(random.choices(string.digits, k=length))
-        
+
         location = random.choice(DIA_DANH)
-        random_str1 = generate_mixed_string(random.randint(8, 12))
-        random_str2 = generate_mixed_string(random.randint(8, 10))
-        
+        random_str1 = generate_mixed_string(random.randint(8, 12))  # Dùng cho Email
+        random_str2 = generate_mixed_string(random.randint(8, 10))  # Mật khẩu 2
+
         if not selected_nets:
             phone = "Chưa_Chọn_Mạng"
         else:
             chosen_net = random.choice(selected_nets)
             prefix = random.choice(PHONE_PREFIXES[chosen_net])
             phone = prefix + "".join(random.choices(string.digits, k=7))
-        
+
         email = f"{random_str1}{random.randint(100, 9999)}@gmail.com"
         year = random.randint(1980, 2005)
         month = random.randint(1, 12)
         day = random.randint(1, 28)
         dob = f"{year}/{month:02d}/{day:02d}"
-        
+
         record_parts = []
         if selected_fields.get("Tên"): record_parts.append(name)
         if selected_fields.get("Số TK"): record_parts.append(stk)
         if selected_fields.get("Ngân hàng"): record_parts.append(bank)
         if selected_fields.get("Địa danh"): record_parts.append(location)
-        if selected_fields.get("Mật khẩu 1"): record_parts.append(random_str1)
+        if selected_fields.get("Tài Khoản ID"): record_parts.append(account_id)
         if selected_fields.get("Mật khẩu 2"): record_parts.append(random_str2)
         if selected_fields.get("MK Rút"): record_parts.append(mk_rut if mk_rut else "Chưa_Nhập")
         if selected_fields.get("SĐT"): record_parts.append(phone)
         if selected_fields.get("Email"): record_parts.append(email)
         if selected_fields.get("Ngày sinh"): record_parts.append(dob)
-        
+
         record = "|".join(record_parts)
         results.append(record)
     return results
@@ -168,7 +175,7 @@ st.write("") # Khoảng trống nhỏ
 
 # HÀNG 3: CHỌN TRƯỜNG DỮ LIỆU (CHỮ TO HƠN)
 st.markdown('<div class="section-header">📝 Chọn trường dữ liệu muốn xuất</div>', unsafe_allow_html=True)
-fields = ["Tên", "Số TK", "Ngân hàng", "Địa danh", "Mật khẩu 1", "Mật khẩu 2", "MK Rút", "SĐT", "Email", "Ngày sinh"]
+fields = ["Tên", "Số TK", "Ngân hàng", "Địa danh", "Tài Khoản ID", "Mật khẩu 2", "MK Rút", "SĐT", "Email", "Ngày sinh"]
 selected_fields = {}
 check_cols = st.columns(5)
 for i, field in enumerate(fields):
